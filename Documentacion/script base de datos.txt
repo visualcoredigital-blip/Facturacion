@@ -1,0 +1,54 @@
+Script para crear base de datos con tablas
+
+CREATE TABLE `invoices` (
+   `id` bigint NOT NULL AUTO_INCREMENT,
+   `eliminado` bit(1) NOT NULL DEFAULT b'0',
+   `fecha_creacion` datetime(6) NOT NULL,
+   `fecha_emision` date NOT NULL,
+   `fecha_vencimiento` date NOT NULL,
+   `fob` decimal(15,2) NOT NULL,
+   `incoterm` enum('CIF','EXW','FOB') NOT NULL,
+   `numero_factura` varchar(255) NOT NULL,
+   `pais_destino` enum('ARGENTINA','BRAZIL','CHILE','PERU','USA') NOT NULL,
+   `pais_origen` enum('ARGENTINA','BRAZIL','CHILE','PERU','USA') NOT NULL,
+   `tipo_moneda` enum('CLP','EUR','USD') NOT NULL,
+   `supplier_id` bigint NOT NULL,
+   PRIMARY KEY (`id`),
+   UNIQUE KEY `UKb86yb575s9kks9jqyop7a4j2s` (`numero_factura`),
+   KEY `FKhr2junyb6jf0rvv59ujh2e2so` (`supplier_id`),
+   CONSTRAINT `FKhr2junyb6jf0rvv59ujh2e2so` FOREIGN KEY (`supplier_id`) REFERENCES `suppliers` (`id`)
+ ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+ 
+ 
+ CREATE TABLE `invoice_details` (
+   `id` bigint NOT NULL AUTO_INCREMENT,
+   `cantidad` int NOT NULL,
+   `descripcion_producto` varchar(255) NOT NULL,
+   `monto` decimal(15,2) NOT NULL,
+   `precio_unitario` decimal(15,2) NOT NULL,
+   `invoice_id` bigint NOT NULL,
+   PRIMARY KEY (`id`),
+   KEY `FK439lfpbc6j1k0cn26wtp8f96r` (`invoice_id`),
+   CONSTRAINT `FK439lfpbc6j1k0cn26wtp8f96r` FOREIGN KEY (`invoice_id`) REFERENCES `invoices` (`id`)
+ ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+ 
+ 
+ CREATE TABLE `suppliers` (
+   `id` bigint NOT NULL AUTO_INCREMENT,
+   `contacto` varchar(255) NOT NULL,
+   `direccion` varchar(255) NOT NULL,
+   `nombre` varchar(255) NOT NULL,
+   `rut` varchar(12) NOT NULL,
+   PRIMARY KEY (`id`),
+   UNIQUE KEY `UKn2b0qg2hdyf3df1g0i92v0vt2` (`rut`)
+ ) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+ 
+-- insertar proveedores para luego usar los endpoints relacionados a factura y detalle
+
+INSERT INTO facturacion_db.suppliers (nombre, rut, direccion, contacto)
+VALUES 
+('Tecnología Andes SpA', '76.123.456-7', 'Av. Providencia 1234, Santiago', 'contacto@andes.cl'),
+('Global Trade Ltda', '77.987.654-3', 'Av. Apoquindo 4321, Las Condes', 'ventas@globaltrade.cl');
+
+
+
